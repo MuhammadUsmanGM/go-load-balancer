@@ -1,6 +1,6 @@
 # Go HTTP Load Balancer
 
-A production-grade HTTP load balancer written in Go with **advanced observability features** including Prometheus metrics, distributed tracing with OpenTelemetry, request ID tracking, and structured logging. It distributes incoming requests across multiple backends using **multiple configurable strategies**, with automatic health checking and real-time metrics.
+An HTTP load balancer written in Go. It distributes requests across multiple backends using a configurable strategy, checks backend health, and exposes Prometheus metrics, OpenTelemetry tracing, request ID tracking, and structured JSON logging.
 
 ## Features
 
@@ -13,10 +13,10 @@ A production-grade HTTP load balancer written in Go with **advanced observabilit
   - **IP Hash** -- ensures session persistence by routing same client IP to same backend
   - **Random with 2 Choices** -- picks 2 random backends, selects the lesser-loaded one
 - **Active health checks** -- periodic HTTP probes to detect backend failures
-- **Connection tracking** -- monitors active connections for intelligent load balancing
+- **Connection tracking** -- monitors active connections per backend
 - **JSON configuration** -- simple file-based setup, no external dependencies
 
-### 🛡️ Production Features
+### Reliability features
 
 - **Rate Limiting**:
   - Token bucket algorithm per client IP
@@ -40,16 +40,16 @@ A production-grade HTTP load balancer written in Go with **advanced observabilit
 - **Request Retry**:
   - Automatic retry on backend failures (5xx errors)
   - Configurable max retry attempts
-  - Intelligent backend selection on retry
+  - Picks a different backend on retry
   - Retry attempt tracking in logs
   
 - **Hot-Reload Configuration**:
   - Watch config file for changes using fsnotify
-  - Zero-downtime config updates
+  - Config updates without restarting the process
   - Automatic reload without restart
   - Graceful transition to new settings
 
-### 📊 Advanced Observability
+### Observability
 
 - **Prometheus Metrics**:
   - Request rate and duration (histograms with p50, p95, p99)
@@ -195,7 +195,7 @@ All responses include:
 
 ## Prometheus Metrics
 
-The load balancer exposes comprehensive Prometheus metrics at `/metrics`:
+The load balancer exposes Prometheus metrics at `/metrics`:
 
 ### Request Metrics
 - `lb_requests_total` - Total HTTP requests (labels: backend, status_code, method)
@@ -413,7 +413,7 @@ Update configuration without restarting the load balancer:
 
 **Note:** Some changes (like adding/removing backends) may require careful handling in production. The current implementation logs changes but doesn't dynamically add/remove backends without restart.
 
-## Advanced Health Checks
+## Health checks
 
 The load balancer implements a sophisticated health checking system with multiple layers of backend monitoring:
 
